@@ -1,4 +1,5 @@
 import re
+from bs4 import BeautifulSoup
 from html import unescape
 from feature_extractor import extract_js_features_from_response
 import requests
@@ -43,18 +44,48 @@ def detect_xss_deviation(js_code: str, context_type: str) -> tuple:
             return attack['result']
     return expected
 
-def analyze_http_response(response_text: str) -> dict:
+def sanitize_html_response(html_content: str) -> tuple[str, bool]:
     """
-    Core analysis function for HTTP response content.
+    Automatically sanitizes potentially malicious HTML/JS from the HTTP response.
+    Returns the sanitized HTML and a boolean indicating if an alert was raised.
     """
-    extracted_features = extract_js_features_from_response(response_text)
+    soup = BeautifulSoup(html_content, 'html.parser')
 
-    results = {
-        "encoded_variants_detected": detect_encoded_injection(response_text),
-        "tag_context_result": detect_xss_deviation(response_text, "tag_text"),
-        "attribute_context_result": detect_xss_deviation(response_text, "attribute_value"),
-        "extracted_features": extracted_features  # <- New addition
-    }
+    alert_triggered = False
+
+    # 1. Remove or escape <script> tags
+    for script_tag in soup.find_all('script'):
+        script_tag.decompose()
+        alert_triggered = True
+
+    # 2. Remove dangerous event handlers (e.g., onclick, onmouseover)
+    for tag in soup.find_all():
+        for attr, val in list(tag.attrs.items()):
+            if attr.lower().startswith("on"):
+                del tag[attr]
+                alert_triggered = True
+
+    # 3. Neutralize javascript: URLs
+    for tag in soup.find_all(href=True):
+        if tag['href'].strip().lower().startswith("javascript:"):
+            tag['href'] = "#"
+            alert_triggered = True
+
+    # 4. Sanitize dangerous inline JS functions
+    dangerous_js_patterns = [
+        r'eval\s*\(', r'document\.write\s*\(', r'setTimeout\s*\(', r'setInterval\s*\(',
+        r'innerHTML\s*=', r'location\.href\s*='
+    ]
+
+    html_str = str(soup)
+    for pattern in dangerous_js_patterns:
+        new_html_str = re.sub(pattern, '/* sanitized */', html_str, flags=re.IGNORECASE)
+        if new_html_str != html_str:
+            alert_triggered = True
+            html_str = new_html_str
+
+    return html_str, alert_triggered
+
     return results
 def analyze_url_response(url):
     try:
