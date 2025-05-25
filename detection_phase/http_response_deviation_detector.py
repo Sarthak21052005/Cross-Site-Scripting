@@ -2,6 +2,8 @@ import re
 from html import unescape
 from feature_extractor import extract_js_features_from_response
 import requests
+from sanitizer_and_alerts import sanitize_html_response 
+from attack_discovery import analyze_http_response
 # Encoded variants of '<'
 ENCODED_VARIANTS = {
     r"\\x3C", r"\\<", r"\\u003c", r"%3C",
@@ -59,20 +61,27 @@ def analyze_http_response(response_text: str) -> dict:
     }
     return results
 def analyze_url_response(url):
-    """
-    Fetch the HTML from the given URL and analyze it for XSS deviations and JS features.
-    """
     try:
         response = requests.get(url)
         html_content = response.text
 
-        # Run feature extraction
-        features = extract_js_features_from_response(html_content)
-        print("Extracted JavaScript Behavior Features:", features)
+        # Analyze for deviation
+        analysis = analyze_http_response(html_content)
 
-        # Run deviation analysis
-        results = analyze_http_response(html_content)
-        print("XSS Deviation Analysis Results:", results)
+        print("XSS Deviation Analysis Results:", analysis)
+
+        if analysis["encoded_variants_detected"] or \
+           analysis["tag_context_result"] != (1, 0) or \
+           analysis["attribute_context_result"] != (1, 1):
+            print("[!] Deviation Detected – Starting Sanitization...")
+            sanitized_html, alert = sanitize_html_response(html_content)
+            print("[Sanitized HTML Preview]:", sanitized_html[:500])  # preview only
+            if alert:
+                print("[Alert]: Potential XSS attempt neutralized and sanitized.")
+            return sanitized_html
+        else:
+            print("[OK] No deviation detected. Response is clean.")
+            return html_content
 
     except Exception as e:
-        print(f"[Error] Failed to fetch or analyze {url}: {e}")
+        print(f"[Error] Failed to analyze {url}: {e}")
