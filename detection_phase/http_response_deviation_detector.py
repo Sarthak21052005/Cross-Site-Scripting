@@ -30,9 +30,10 @@ def detect_encoded_injection(js_code: str) -> bool:
     Detects if JavaScript code contains obfuscated variants of "<"
     """
     for variant in ENCODED_VARIANTS:
-        if re.search(variant, js_code, re.IGNORECASE):
+        if re.search(re.escape(variant), js_code, re.IGNORECASE):
             return True
     return False
+
 
 def detect_xss_deviation(js_code: str, context_type: str) -> tuple:
     """
