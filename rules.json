@@ -2,22 +2,22 @@
     {
         "form_field": "family",
         "field_type": "hidden",
-        "html_feature": "<i>sample</i>",
-        "js_feature": "var test = 1;",
-        "token": "OKRqsL0G"
+        "html_feature": "<div>test</div>",
+        "js_feature": "alert('safe')",
+        "token": "zh6tl7EQ"
     },
     {
         "form_field": "search",
         "field_type": "search",
-        "html_feature": "<b>test</b>",
-        "js_feature": "console.log('benign')",
-        "token": "gBqk7ipV"
+        "html_feature": "<div>test</div>",
+        "js_feature": "function harmless(){}",
+        "token": "2naJAbXI"
     },
     {
         "form_field": "go",
         "field_type": "hidden",
-        "html_feature": "<b>test</b>",
-        "js_feature": "alert('safe')",
-        "token": "f9DuTBGy"
+        "html_feature": "<div>test</div>",
+        "js_feature": "console.log('benign')",
+        "token": "vFsDZMSQ"
     }
 ]
