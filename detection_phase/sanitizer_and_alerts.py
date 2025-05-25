@@ -14,9 +14,9 @@ def sanitize_html_response(html_content: str) -> str:
 
     # 2. Remove dangerous event handlers (e.g., onclick, onmouseover)
     for tag in soup.find_all():
-        for attr in list(tag.attrs):  # Copy to avoid RuntimeError
-            if attr.lower().startswith("on"):
-                del tag[attr]
+     for attr, val in list(tag.attrs.items()):  # Use items() here
+        if attr.lower().startswith("on"):
+            del tag[attr]
 
     # 3. Neutralize javascript: URLs
     for tag in soup.find_all(href=True):

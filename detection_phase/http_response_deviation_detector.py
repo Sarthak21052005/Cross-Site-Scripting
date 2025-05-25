@@ -36,11 +36,7 @@ def detect_encoded_injection(js_code: str) -> bool:
             return True
     return False
 
-
 def detect_xss_deviation(js_code: str, context_type: str) -> tuple:
-    """
-    Detects deviations based on rule set
-    """
     expected = RULES.get(context_type, {}).get('expected')
     for attack in RULES.get(context_type, {}).get('attacks', []):
         if re.search(attack['pattern'], js_code):
