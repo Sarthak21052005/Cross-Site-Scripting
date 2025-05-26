@@ -1,8 +1,7 @@
 from flask import Flask, request, jsonify
 
-# these imports now work because detection_phase/ is a package
 from detection_phase.http_response_deviation_detector import analyze_url_response
-from detection_phase.features_extractor import extract_js_features_from_response
+from detection_phase.feature_extractor import extract_js_features_from_response
 from detection_phase.sanitizer_and_alerts import sanitize_html_response
 
 app = Flask(__name__)
