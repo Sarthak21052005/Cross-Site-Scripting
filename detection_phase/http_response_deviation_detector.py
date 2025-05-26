@@ -1,7 +1,7 @@
 import re
 from bs4 import BeautifulSoup
 from html import unescape
-from feature_extractor import extract_js_features_from_response
+from detection_phase.feature_extractor import extract_js_features_from_response
 import requests
 from sanitizer_and_alerts import sanitize_html_response 
 from attack_discovery import analyze_http_response

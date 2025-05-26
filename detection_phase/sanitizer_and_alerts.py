@@ -1,6 +1,9 @@
 import re
 from bs4 import BeautifulSoup
-
+def run_sanitizer_demo():
+    html_content = "<html><script>alert('XSS')</script></html>"
+    sanitized_html, alert = sanitize_html_response(html_content)
+    print(sanitized_html, alert)
 def sanitize_html_response(html_content: str) -> str:
     """
     Automatically sanitizes potentially malicious HTML/JS from the HTTP response.
