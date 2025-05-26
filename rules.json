@@ -3,21 +3,21 @@
         "form_field": "family",
         "field_type": "hidden",
         "html_feature": "<i>sample</i>",
-        "js_feature": "function harmless(){}",
-        "token": "mYoKKpFz"
+        "js_feature": "alert('safe')",
+        "token": "U8aY9fGx"
     },
     {
         "form_field": "search",
         "field_type": "search",
-        "html_feature": "<div>test</div>",
-        "js_feature": "var test = 1;",
-        "token": "xRQc3z1J"
+        "html_feature": "<i>sample</i>",
+        "js_feature": "console.log('benign')",
+        "token": "EY8RLA4i"
     },
     {
         "form_field": "go",
         "field_type": "hidden",
-        "html_feature": "<span>safe</span>",
+        "html_feature": "<div>test</div>",
         "js_feature": "alert('safe')",
-        "token": "UvW4BqjA"
+        "token": "QxmTIktp"
     }
 ]
