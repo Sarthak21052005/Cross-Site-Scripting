@@ -1,39 +1,56 @@
-import re
+"""Conservative HTML response sanitization for display in the scanner UI.
+
+This is a defense-in-depth transformation, not a substitute for context-aware
+output encoding in the application that originally serves the page.
+"""
 from bs4 import BeautifulSoup
+from urllib.parse import urlsplit
+
+
+URL_ATTRIBUTES = {"href", "src", "action", "formaction", "xlink:href"}
+DROP_CONTENT_TAGS = {"script", "iframe", "object", "embed"}
+
+
+def _unsafe_url(value) -> bool:
+    if not isinstance(value, str):
+        return False
+    normalized = value.strip().replace("\x00", "").lower()
+    # Reject active schemes, including whitespace/control-character variants.
+    compact = "".join(ch for ch in normalized if ch not in " \t\r\n")
+    scheme = urlsplit(compact).scheme.lower()
+    return scheme in {"javascript", "vbscript", "data"}
+
+
+def sanitizehtmlresponse(html_content: str) -> dict:
+    soup = BeautifulSoup(html_content or "", "html.parser")
+    removed = []
+
+    for tag in soup.find_all(list(DROP_CONTENT_TAGS)):
+        removed.append({"action": "removed_element", "element": tag.name})
+        tag.decompose()
+
+    for tag in soup.find_all(True):
+        for attr, value in list(tag.attrs.items()):
+            attr_lower = attr.lower()
+            if attr_lower.startswith("on"):
+                removed.append({"action": "removed_attribute", "element": tag.name, "attribute": attr})
+                del tag.attrs[attr]
+            elif attr_lower in URL_ATTRIBUTES and _unsafe_url(value):
+                removed.append({"action": "removed_unsafe_url", "element": tag.name, "attribute": attr})
+                del tag.attrs[attr]
+
+    sanitized = str(soup)
+    return {
+        "html": sanitized,
+        "changed": bool(removed),
+        "removed": removed,
+    }
+
+
 def run_sanitizer_demo():
-    html_content = "<html><script>alert('XSS')</script></html>"
-    sanitized_html, alert = sanitizehtmlresponse(html_content)
-    print(sanitized_html, alert)
-def sanitizehtmlresponse(html_content: str) -> str:
-    """
-    Automatically sanitizes potentially malicious HTML/JS from the HTTP response.
-    Used only when deviation is detected.
-    """
-    soup = BeautifulSoup(html_content, 'html.parser')
+    sample = '<p onclick="run()">hello</p><script>alert(1)</script>'
+    print(sanitizehtmlresponse(sample))
 
-    # 1. Remove or escape <script> tags
-    for script_tag in soup.find_all('script'):
-        script_tag.decompose()  # Remove the entire <script> block
 
-    # 2. Remove dangerous event handlers (e.g., onclick, onmouseover)
-    for tag in soup.find_all():
-     for attr, val in list(tag.attrs.items()):  # Use items() here
-        if attr.lower().startswith("on"):
-            del tag[attr]
-
-    # 3. Neutralize javascript: URLs
-    for tag in soup.find_all(href=True):
-        if tag['href'].strip().lower().startswith("javascript:"):
-            tag['href'] = "#"
-
-    # 4. Sanitize dangerous inline JS functions
-    dangerous_js_patterns = [
-        r'eval\s*\(', r'document\.write\s*\(', r'setTimeout\s*\(', r'setInterval\s*\(',
-        r'innerHTML\s*=', r'location\.href\s*='
-    ]
-
-    html_str = str(soup)
-    for pattern in dangerous_js_patterns:
-        html_str = re.sub(pattern, '/* sanitized */', html_str, flags=re.IGNORECASE)
-
-    return html_str
+if __name__ == "__main__":
+    run_sanitizer_demo()
