@@ -7,7 +7,7 @@
         "token": "G7l9AkBC"
     },
     {
-        "form_field": "search"
+        "form_field": "search",
         "field_type": "search",
         "html_feature": "<div>test</div>",
         "js_feature": "alert('safe')",
