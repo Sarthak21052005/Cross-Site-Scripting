@@ -1,30 +1,27 @@
-import execjs
-import json
+"""Esprima-based JavaScript tokenization, parsing and a basic statement graph."""
+import esprima
 
-def lexical_analyzer(js_code):
-    context = execjs.compile("""
-        function tokenize(code) {
-            return code.split(/[\\s;\\(\\)\\{\\}\\,\\.\\+\\-\\/\\=\\*\\%\\^\\<\\>\\[\\]]+/).filter(Boolean);
-        }
-    """)
-    return context.call("tokenize", js_code)
 
-def parse_js(js_code): 
-    context = execjs.compile("""
-        const esprima = require('esprima');
-        function parseCode(code) {
-            return JSON.stringify(esprima.parseScript(code, { loc: true }));
-        }
-    """)  
-    ast_json = context.call("parseCode", js_code)
-    return json.loads(ast_json)
+def lexical_analyzer(js_code: str):
+    return [
+        {"type": token.type, "value": token.value, "line": token.loc.start.line}
+        for token in esprima.tokenize(js_code, {"loc": True})
+    ]
 
-def generate_cfg(ast):
-    cfg = {}
+
+def parse_js(js_code: str):
+    return esprima.parseScript(js_code, {"loc": True, "range": True, "tolerant": True}).toDict()
+
+
+def generate_cfg(ast: dict):
+    """Create a lightweight sequential statement graph (not a full path-sensitive CFG)."""
     body = ast.get("body", [])
-    for i, node in enumerate(body):
-        cfg[i] = {
+    graph = []
+    for index, node in enumerate(body):
+        graph.append({
+            "id": index,
             "statement_type": node.get("type"),
-            "next": i + 1 if i + 1 < len(body) else None
-        }
-    return cfg
+            "line": node.get("loc", {}).get("start", {}).get("line"),
+            "next": index + 1 if index + 1 < len(body) else None,
+        })
+    return graph

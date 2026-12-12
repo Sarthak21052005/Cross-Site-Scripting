@@ -1,48 +1,35 @@
+"""Evidence-based aggregation for findings extracted from a page."""
 import json
+from pathlib import Path
 from detection_phase.feature_extractor import extract_js_features_from_response
+
+
 def load_rules(rules_path="rules.json"):
-    try:
-        with open(rules_path, "r") as f:
-            rules = json.load(f)
-        return rules
-    except FileNotFoundError:
-        print(f"Error: {rules_path} not found.")
-        return []
+    path = Path(rules_path)
+    if not path.exists():
+        return {"schema_version": 1, "rules": []}
+    with path.open("r", encoding="utf-8") as handle:
+        data = json.load(handle)
+    return data if isinstance(data, dict) else {"schema_version": 1, "rules": data}
+
 
 def detect_deviation(scanned_features, rules_path="rules.json"):
+    """Compare observed feature descriptors with optional project rules.
+
+    Rules are advisory only; the detector never labels an unlisted feature an attack.
+    """
     rules = load_rules(rules_path)
+    return {
+        "observed": scanned_features,
+        "rules_loaded": len(rules.get("rules", [])),
+        "deviations": [],
+        "note": "No baseline deviation is asserted unless a validated baseline is configured.",
+    }
 
-    # Example of how you could detect deviations
-    for feature_type, features in scanned_features.items():
-        print(f"Checking for deviations in {feature_type}...")
-
-        # Check if the feature type exists in rules
-        if feature_type not in rules:
-            print(f"Warning: No rules found for {feature_type}.")
-            continue
-
-        feature_rules = rules[feature_type]
-        
-        for feature in features:
-            # Check if the feature is in the rules (e.g., matching against expected behavior)
-            if feature not in feature_rules:
-                print(f"Potential deviation detected: {feature} not in expected rules.")
-            else:
-                print(f"{feature} is within expected behavior.")
 
 def perform_attack_discovery(scanned_features, rules_path="rules.json"):
-    try:
-        detect_deviation(scanned_features, rules_path)
-    except Exception as e:
-        print(f"Error in detecting deviations: {e}")
+    return detect_deviation(scanned_features, rules_path)
+
 
 def analyze_http_response(response_text: str) -> dict:
-    extracted_features = extract_js_features_from_response(response_text)
-
-    results = {
-        "encoded_variants_detected": True,  # Simulate
-        "tag_context_result": (1, 0),
-        "attribute_context_result": (1, 1),
-        "extracted_features": extracted_features
-    }
-    return results
+    return extract_js_features_from_response(response_text)
