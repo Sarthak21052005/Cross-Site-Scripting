@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Harmless JavaScript</title></head>
+<body>
+  <h1>Harmless JavaScript false-positive test</h1>
+  <label for="safe-input">Message</label>
+  <input id="safe-input" value="Hello from the safe test">
+  <button id="safe-button" type="button">Display message</button>
+  <p id="safe-output"></p>
+  <script>
+    // Safe DOM update: textContent treats the value as text, not HTML.
+    document.getElementById("safe-button").addEventListener("click", function () {
+      const message = document.getElementById("safe-input").value;
+      document.getElementById("safe-output").textContent = message;
+    });
+  </script>
+</body>
+</html>

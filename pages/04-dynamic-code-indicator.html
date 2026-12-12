@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dynamic Code Lab Case</title></head>
+<body>
+  <h1>Dynamic code indicator demonstration</h1>
+  <p>This calls eval with a fixed harmless alert proof; it does not accept external input.</p>
+  <script>
+    // INTENTIONALLY INCLUDED FOR STATIC ANALYSIS TRAINING.
+    eval("alert('XSS lab proof: eval executed')");
+  </script>
+</body>
+</html>

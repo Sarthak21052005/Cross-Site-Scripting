@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Event Handler Lab Case</title></head>
+<body>
+  <h1>Inline event handler demonstration</h1>
+  <p>The image intentionally has a missing local source to trigger its error handler.</p>
+  <img src="/missing-lab-image.png"
+       alt="Local lab event-handler test"
+       onerror="document.body.dataset.xssLab = 'event-handler-ran'; alert('XSS lab proof: event handler ran');">
+</body>
+</html>

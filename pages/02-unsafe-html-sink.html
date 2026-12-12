@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Unsafe HTML Sink Lab Case</title></head>
+<body>
+  <h1>Unsafe HTML sink demonstration</h1>
+  <p>Only use this page on the local lab server.</p>
+  <label>Text to render as HTML: <input id="userInput"></label>
+  <button id="render">Render input</button>
+  <div id="output"></div>
+  <script>
+    document.getElementById("render").addEventListener("click", function () {
+      const untrustedValue = document.getElementById("userInput").value;
+      // INTENTIONALLY VULNERABLE LAB CODE: unsafe HTML parsing.
+      document.getElementById("output").innerHTML = untrustedValue;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Clean XSS Lab Case</title></head>
+<body>
+  <h1>Clean test page</h1>
+  <p>This page uses textContent for user-provided text.</p>
+  <input id="message" value="Hello lab">
+  <button id="show">Show text</button>
+  <p id="output"></p>
+  <script>
+    document.getElementById("show").addEventListener("click", function () {
+      const value = document.getElementById("message").value;
+      document.getElementById("output").textContent = value;
+    });
+  </script>
+</body>
+</html>

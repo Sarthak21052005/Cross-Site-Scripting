@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Encoded HTML Marker</title></head>
+<body>
+  <h1>Encoded HTML marker test</h1>
+  <p>The encoded string is displayed as text and is not executed.</p>
+  <code>%3Cscript%3Ealert(1)%3C/script%3E</code>
+  <script>
+    // Encoded marker for static inspection only; no decoding or execution.
+    const encodedExample = "%3Cimg%20src=x%20onerror=alert(1)%3E";
+    document.getElementById("encoded-output");
+  </script>
+  <pre id="encoded-output"></pre>
+</body>
+</html>
